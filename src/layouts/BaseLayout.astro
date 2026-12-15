@@ -1,0 +1,238 @@
+---
+import type { SiteData } from '../i18n';
+import '../styles/pixel.css';
+
+interface Props {
+  data: SiteData;
+  canonicalPath?: string;
+}
+
+const { data, canonicalPath = '/' } = Astro.props;
+const site = 'https://msibragimov.github.io';
+const canonical = `${site}${canonicalPath}`;
+const isPlayPage = canonicalPath.includes('/play/');
+const enHref = isPlayPage ? `${site}/play/lorn/` : `${site}/`;
+const ruHref = isPlayPage ? `${site}/ru/play/lorn/` : `${site}/ru/`;
+const jaHref = isPlayPage ? `${site}/ja/play/lorn/` : `${site}/ja/`;
+---
+<!doctype html>
+<html lang={data.htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{data.title}</title>
+    <meta name="description" content={data.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="ru" href={ruHref} />
+    <link rel="alternate" hreflang="ja" href={jaHref} />
+    <link rel="alternate" hreflang="x-default" href={enHref} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={data.title} />
+    <meta property="og:description" content={data.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site}/og-image.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={`${site}/og-image.png`} />
+
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="hud-bar">
+      <div class="container hud-inner">
+        <a href={data.lang === 'en' ? '/' : `/${data.lang}/`} class="hud-brand">
+          <img src="/sprites/onigiri-32.png" alt="Onigiri" width="24" height="24" class="pixelated" />
+          <span class="pixel-font hud-name">ONIGIRI</span>
+          <span class="hud-bars" aria-hidden="true">
+            <span class="bar bar--hp"></span>
+            <span class="bar bar--fp"></span>
+          </span>
+        </a>
+
+        <nav class="hud-nav" aria-label="Main navigation">
+          <a href={isPlayPage ? (data.lang === 'en' ? '/#quests' : `/${data.lang}/#quests`) : '#quests'}>{data.nav.quests}</a>
+          <a href={data.lang === 'en' ? '/play/lorn/' : `/${data.lang}/play/lorn/`} class="hud-play">{data.nav.play}</a>
+          <a href={isPlayPage ? (data.lang === 'en' ? '/#character' : `/${data.lang}/#character`) : '#character'}>{data.nav.character}</a>
+          <a href={isPlayPage ? (data.lang === 'en' ? '/#gallery' : `/${data.lang}/#gallery`) : '#gallery'}>{data.nav.armory}</a>
+          <a href={isPlayPage ? (data.lang === 'en' ? '/#contact' : `/${data.lang}/#contact`) : '#contact'}>{data.nav.contact}</a>
+        </nav>
+
+        <div class="hud-controls">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <a href={isPlayPage ? '/play/lorn/' : '/'} class={data.lang === 'en' ? 'active' : ''}>EN</a>
+            <a href={isPlayPage ? '/ru/play/lorn/' : '/ru/'} class={data.lang === 'ru' ? 'active' : ''}>RU</a>
+            <a href={isPlayPage ? '/ja/play/lorn/' : '/ja/'} class={data.lang === 'ja' ? 'active' : ''}>日本語</a>
+          </div>
+          <button
+            type="button"
+            id="sfx-toggle"
+            class="hud-toggle"
+            aria-pressed="false"
+            data-on={data.nav.sfxOn}
+            data-off={data.nav.sfxOff}
+          >
+            {data.nav.sfxOff}
+          </button>
+          <button
+            type="button"
+            id="crt-toggle"
+            class="hud-toggle"
+            aria-pressed="false"
+            data-on={data.nav.crtOn}
+            data-off={data.nav.crtOff}
+          >
+            {data.nav.crtOff}
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <script>
+      import { isSfxEnabled, setSfxEnabled, playBlip } from '../scripts/sfx';
+
+      const sfxBtn = document.getElementById('sfx-toggle');
+      const crtBtn = document.getElementById('crt-toggle');
+
+      sfxBtn?.addEventListener('click', () => {
+        const next = !isSfxEnabled();
+        setSfxEnabled(next);
+        sfxBtn.setAttribute('aria-pressed', String(next));
+        sfxBtn.textContent = next ? (sfxBtn.dataset.on || 'SFX: ON') : (sfxBtn.dataset.off || 'SFX: OFF');
+        if (next) playBlip('confirm');
+      });
+
+      crtBtn?.addEventListener('click', () => {
+        const next = !document.body.classList.contains('crt-on');
+        document.body.classList.toggle('crt-on', next);
+        crtBtn.setAttribute('aria-pressed', String(next));
+        crtBtn.textContent = next ? (crtBtn.dataset.on || 'CRT: ON') : (crtBtn.dataset.off || 'CRT: OFF');
+        playBlip('toggle');
+      });
+    </script>
+
+    <style>
+      .hud-bar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(11, 10, 18, 0.94);
+        border-bottom: 3px solid var(--steel-1);
+        backdrop-filter: blur(6px);
+      }
+      .hud-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 54px;
+        flex-wrap: wrap;
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+      .hud-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--snow);
+      }
+      .hud-name {
+        font-size: 0.85rem;
+        color: var(--snow);
+      }
+      .hud-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .bar {
+        display: block;
+        height: 4px;
+        border: 1px solid var(--bg-0);
+      }
+      .bar--hp {
+        width: 54px;
+        background: var(--crimson-hi);
+      }
+      .bar--fp {
+        width: 38px;
+        background: var(--steel-3);
+      }
+      .hud-nav {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .hud-nav a {
+        font-family: var(--font-jp);
+        font-size: 0.9rem;
+        color: var(--steel-3);
+        text-decoration: none;
+        padding: 3px 6px;
+      }
+      .hud-nav a:hover {
+        color: var(--gold);
+      }
+      .hud-nav a.hud-play {
+        color: var(--gold);
+        border: 1px solid var(--crimson);
+        background: rgba(121, 52, 87, 0.25);
+      }
+      .hud-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .lang-switch {
+        display: inline-flex;
+        border: 2px solid var(--steel-1);
+        background: var(--bg-2);
+      }
+      .lang-switch a {
+        font-family: var(--font-jp);
+        font-size: 0.8rem;
+        color: var(--steel-3);
+        text-decoration: none;
+        padding: 3px 8px;
+      }
+      .lang-switch a.active {
+        background: var(--crimson);
+        color: var(--snow);
+      }
+      .hud-toggle {
+        font-family: var(--font-jp);
+        font-size: 0.78rem;
+        padding: 4px 8px;
+        background: var(--bg-2);
+        color: var(--steel-3);
+        border: 2px solid var(--steel-1);
+        cursor: pointer;
+      }
+      .hud-toggle[aria-pressed="true"] {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      @media (max-width: 720px) {
+        .hud-bars {
+          display: none;
+        }
+        .hud-nav {
+          gap: 8px;
+        }
+      }
+    </style>
+  </body>
+</html>

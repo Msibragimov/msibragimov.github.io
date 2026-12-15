@@ -1,0 +1,370 @@
+---
+import type { SiteData } from '../i18n';
+interface Props { data: SiteData; }
+const { data } = Astro.props;
+const { hero } = data;
+---
+<section class="title-hero" id="top">
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div class="moon" aria-hidden="true"></div>
+
+  <div class="container hero-grid">
+    <div class="hero-left">
+      <div class="press-banner pixel-font">▶ {hero.pressStart}</div>
+      <div class="logo-lockup">
+        <img src="/sprites/onigiri-64.png" alt="" width="56" height="56" class="pixelated" />
+        <div>
+          <h1 class="hero-handle pixel-font">{hero.handle}</h1>
+          <div class="hero-realname">{hero.realName}</div>
+        </div>
+      </div>
+      <p class="hero-class">{hero.classTitle}</p>
+
+      <!-- RPG Title Menu (keyboard ↑↓ / WASD + Enter & mouse) -->
+      <nav class="title-menu pixel-box" aria-label="Game Title Menu" id="title-menu">
+        <div class="menu-hint pixel-font">{hero.menuHint}</div>
+        <ul class="menu-list">
+          {hero.menuItems.map((item, idx) => (
+            <li>
+              <a
+                href={item.href}
+                class={`menu-item ${idx === 0 ? 'is-selected' : ''}`}
+                data-menu-idx={idx}
+              >
+                <span class="cursor" aria-hidden="true">▶</span>
+                <span class="menu-label">{item.label}</span>
+                {item.badge && <span class="menu-badge">{item.badge}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <!-- RPG Dialogue Box -->
+      <div
+        class="dialog-box pixel-box pixel-box--accent"
+        id="rpg-dialog"
+        data-lines={JSON.stringify(hero.dialogueLines)}
+        role="button"
+        tabindex="0"
+        title={hero.skipHint}
+      >
+        <div class="dialog-head">
+          <span class="dialog-speaker pixel-font">{hero.dialogueSpeaker}</span>
+          <span class="dialog-skip pixel-font">{hero.skipHint}</span>
+        </div>
+        <p class="dialog-text" id="dialog-text">{hero.dialogueLines[0]}</p>
+        <p class="dialog-sub" id="dialog-sub">{hero.dialogueLines[1]}</p>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="knight-stage">
+        <div class="bonfire-glow" aria-hidden="true"></div>
+        <div class="knight-sprite pixelated" role="img" aria-label="Knight Prime animated pixel mascot"></div>
+        <div class="snow-ledge" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initSnow } from '../scripts/snow';
+  import { playBlip } from '../scripts/sfx';
+
+  initSnow(document.getElementById('snow-canvas') as HTMLCanvasElement | null);
+
+  // Keyboard & mouse navigation on the RPG title menu
+  const items = Array.from(document.querySelectorAll<HTMLAnchorElement>('#title-menu .menu-item'));
+  let selected = 0;
+
+  const setSelected = (idx: number, sound = false) => {
+    if (!items.length) return;
+    selected = (idx + items.length) % items.length;
+    items.forEach((el, i) => el.classList.toggle('is-selected', i === selected));
+    if (sound) playBlip('move');
+  };
+
+  items.forEach((el, i) => {
+    el.addEventListener('mouseenter', () => setSelected(i, false));
+    el.addEventListener('focus', () => setSelected(i, false));
+    el.addEventListener('click', () => playBlip('confirm'));
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const active = document.activeElement?.tagName;
+    if (active === 'INPUT' || active === 'TEXTAREA') return;
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+      if (window.scrollY < 420) {
+        e.preventDefault();
+        setSelected(selected + 1, true);
+      }
+    } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      if (window.scrollY < 420) {
+        e.preventDefault();
+        setSelected(selected - 1, true);
+      }
+    } else if (e.key === 'Enter' && window.scrollY < 420 && document.activeElement === document.body) {
+      e.preventDefault();
+      playBlip('confirm');
+      items[selected]?.click();
+    }
+  });
+
+  // Gentle typewriter effect on first line; instant complete on click
+  const dlg = document.getElementById('rpg-dialog');
+  const txtEl = document.getElementById('dialog-text');
+  const subEl = document.getElementById('dialog-sub');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (dlg && txtEl && subEl && !reduced) {
+    try {
+      const lines: string[] = JSON.parse(dlg.getAttribute('data-lines') || '[]');
+      const full0 = lines[0] || '';
+      const full1 = lines[1] || '';
+      let pos = 0;
+      let done = false;
+      txtEl.textContent = '';
+      subEl.style.opacity = '0.25';
+
+      const finish = () => {
+        if (done) return;
+        done = true;
+        txtEl.textContent = full0;
+        subEl.textContent = full1;
+        subEl.style.opacity = '1';
+      };
+
+      const step = () => {
+        if (done) return;
+        pos += 2;
+        txtEl.textContent = full0.slice(0, pos);
+        if (pos < full0.length) {
+          setTimeout(step, 18);
+        } else {
+          finish();
+        }
+      };
+      setTimeout(step, 200);
+      dlg.addEventListener('click', finish);
+      dlg.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') finish();
+      });
+    } catch {
+      // fallback keeps full static SSR text
+    }
+  }
+</script>
+
+<style>
+  .title-hero {
+    position: relative;
+    padding: 42px 0 54px;
+    min-height: calc(100vh - 56px);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border-bottom: 3px solid var(--steel-1);
+    background: linear-gradient(180deg, #0b0a12 0%, #161521 65%, #1e1e2e 100%);
+  }
+  #snow-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .moon {
+    position: absolute;
+    top: 40px;
+    right: 10%;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e6eef8 0%, #c9d9ea 65%, #9ebddc 100%);
+    box-shadow: 0 0 0 6px rgba(158, 189, 220, 0.12), 0 0 40px rgba(158, 189, 220, 0.25);
+    z-index: 0;
+  }
+  .hero-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 32px;
+    align-items: center;
+  }
+  .press-banner {
+    display: inline-block;
+    font-size: 0.72rem;
+    color: var(--gold);
+    margin-bottom: 14px;
+    letter-spacing: 0.08em;
+  }
+  .logo-lockup {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+  .hero-handle {
+    margin: 0;
+    font-size: clamp(1.9rem, 4.5vw, 3rem);
+    color: var(--snow);
+    text-shadow: 3px 3px 0 var(--crimson);
+    line-height: 1.1;
+  }
+  .hero-realname {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--steel-3);
+    margin-top: 4px;
+  }
+  .hero-class {
+    margin: 0 0 20px;
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 0.98rem;
+  }
+  .title-menu {
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .menu-hint {
+    font-size: 0.62rem;
+    color: var(--steel-3);
+    margin-bottom: 10px;
+    opacity: 0.85;
+  }
+  .menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    text-decoration: none;
+    color: var(--snow);
+    font-family: var(--font-jp);
+    font-size: 1rem;
+    border: 2px solid transparent;
+    transition: background 0.08s;
+  }
+  .menu-item .cursor {
+    opacity: 0;
+    color: var(--gold);
+    font-size: 0.8rem;
+  }
+  .menu-item.is-selected,
+  .menu-item:hover {
+    background: rgba(121, 52, 87, 0.35);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .menu-item.is-selected .cursor,
+  .menu-item:hover .cursor {
+    opacity: 1;
+  }
+  .menu-badge {
+    margin-left: auto;
+    font-family: var(--font-pixel);
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    background: var(--crimson);
+    color: var(--snow);
+    border: 1px solid var(--gold);
+  }
+  .dialog-box {
+    padding: 14px 16px;
+    cursor: pointer;
+  }
+  .dialog-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .dialog-speaker {
+    font-size: 0.68rem;
+    color: var(--gold);
+  }
+  .dialog-skip {
+    font-size: 0.6rem;
+    color: var(--steel-3);
+  }
+  .dialog-text {
+    margin: 0 0 8px;
+    font-size: 0.96rem;
+    color: var(--snow);
+  }
+  .dialog-sub {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--steel-3);
+    transition: opacity 0.25s;
+  }
+  .hero-right {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .knight-stage {
+    position: relative;
+    width: 280px;
+    height: 300px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .bonfire-glow {
+    position: absolute;
+    bottom: 18px;
+    width: 240px;
+    height: 150px;
+    background: radial-gradient(circle, rgba(176, 70, 111, 0.42) 0%, rgba(121, 52, 87, 0) 70%);
+    pointer-events: none;
+  }
+  .knight-sprite {
+    width: 256px;
+    height: 256px;
+    background-image: url('/sprites/knight-idle.png');
+    background-size: 400% 100%;
+    background-repeat: no-repeat;
+    animation: knight-idle 1.4s steps(4) infinite;
+    z-index: 2;
+  }
+  @keyframes knight-idle {
+    from { background-position: 0% 0; }
+    to { background-position: 100% 0; }
+  }
+  .snow-ledge {
+    position: absolute;
+    bottom: 8px;
+    left: 16px;
+    right: 16px;
+    height: 14px;
+    background: var(--bg-0);
+    border-top: 3px solid var(--steel-3);
+    box-shadow: 0 -2px 0 var(--steel-2);
+  }
+  @media (max-width: 860px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-right {
+      order: -1;
+    }
+    .knight-stage {
+      height: 200px;
+    }
+    .knight-sprite {
+      width: 192px;
+      height: 192px;
+    }
+  }
+</style>

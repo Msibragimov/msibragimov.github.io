@@ -1,0 +1,224 @@
+---
+import type { SiteData } from '../i18n';
+interface Props { data: SiteData; }
+const { data } = Astro.props;
+const a = data.armorySection;
+---
+<section class="section" id="gallery">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title pixel-font">🎨 {a.heading}</h2>
+      <p class="section-sub">{a.subtitle}</p>
+    </div>
+
+    <div class="armory-block">
+      <h3 class="sub-h pixel-font">{a.spritesTitle}</h3>
+      <p class="armory-note">{a.spritesNote}</p>
+      <div class="sprite-grid">
+        {a.sprites.map((s) => (
+          <figure class="sprite-card pixel-box">
+            <div class="sprite-frame">
+              <img src={s.src} alt={s.name} loading="lazy" class="pixelated" />
+            </div>
+            <figcaption>
+              <strong class="pixel-font">{s.name}</strong>
+              <span>{s.caption}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div class="armory-block" style="margin-top: 38px;">
+      <div class="lighting-head">
+        <div>
+          <h3 class="sub-h pixel-font">{a.lightingTitle}</h3>
+          <p class="armory-note">{a.lightingNote}</p>
+        </div>
+        <div class="mode-switch" role="group" aria-label="Normal map mode">
+          <button type="button" class="pixel-btn pixel-btn--primary" id="btn-diffuse">{a.lightingToggleDiffuse}</button>
+          <button type="button" class="pixel-btn" id="btn-normal">{a.lightingToggleNormal}</button>
+        </div>
+      </div>
+      <p class="hint-line">{a.lightingHint}</p>
+
+      <div class="normal-grid">
+        {a.lightingPairs.map((pair) => (
+          <button
+            type="button"
+            class="normal-card pixel-box"
+            data-mode="diffuse"
+            data-diffuse={pair.diffuse}
+            data-normal={pair.normal}
+          >
+            <div class="normal-stage">
+              <img src={pair.diffuse} alt={pair.name} loading="lazy" class="pixelated pair-img" />
+              <span class="layer-pill pixel-font">DIFFUSE</span>
+            </div>
+            <div class="normal-meta">
+              <strong class="pixel-font">{pair.name}</strong>
+              <span>{pair.desc}</span>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { playBlip } from '../scripts/sfx';
+
+  const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('.normal-card'));
+  const btnD = document.getElementById('btn-diffuse');
+  const btnN = document.getElementById('btn-normal');
+
+  const setCardMode = (card: HTMLButtonElement, mode: 'diffuse' | 'normal') => {
+    card.dataset.mode = mode;
+    const img = card.querySelector<HTMLImageElement>('.pair-img');
+    const pill = card.querySelector<HTMLElement>('.layer-pill');
+    if (img) img.src = (mode === 'normal' ? card.dataset.normal : card.dataset.diffuse) || '';
+    if (pill) pill.textContent = mode === 'normal' ? 'NORMAL (*_n)' : 'DIFFUSE';
+  };
+
+  cards.forEach((card) => {
+    card.addEventListener('click', () => {
+      const next = card.dataset.mode === 'normal' ? 'diffuse' : 'normal';
+      setCardMode(card, next);
+      playBlip('toggle');
+    });
+  });
+
+  btnD?.addEventListener('click', () => {
+    cards.forEach((c) => setCardMode(c, 'diffuse'));
+    btnD.classList.add('pixel-btn--primary');
+    btnN?.classList.remove('pixel-btn--primary');
+    playBlip('toggle');
+  });
+
+  btnN?.addEventListener('click', () => {
+    cards.forEach((c) => setCardMode(c, 'normal'));
+    btnN.classList.add('pixel-btn--primary');
+    btnD?.classList.remove('pixel-btn--primary');
+    playBlip('toggle');
+  });
+</script>
+
+<style>
+  .sub-h {
+    margin: 0 0 6px;
+    font-size: 0.84rem;
+    color: var(--steel-3);
+  }
+  .armory-note {
+    margin: 0 0 14px;
+    font-size: 0.92rem;
+    color: var(--snow);
+  }
+  .sprite-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+  }
+  .sprite-card {
+    margin: 0;
+    padding: 12px;
+    text-align: center;
+  }
+  .sprite-frame {
+    height: 150px;
+    background: radial-gradient(circle at 50% 60%, rgba(121, 52, 87, 0.25), var(--bg-0));
+    border: 2px solid var(--bg-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .sprite-frame img {
+    width: 128px;
+    height: 128px;
+    object-fit: contain;
+  }
+  .sprite-card figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sprite-card strong {
+    font-size: 0.72rem;
+    color: var(--gold);
+  }
+  .sprite-card span {
+    font-size: 0.8rem;
+    color: var(--steel-3);
+  }
+  .lighting-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .mode-switch {
+    display: flex;
+    gap: 8px;
+  }
+  .hint-line {
+    margin: 0 0 14px;
+    font-size: 0.82rem;
+    color: var(--gold);
+  }
+  .normal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .normal-card {
+    padding: 12px;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .normal-card:hover {
+    border-color: var(--gold);
+  }
+  .normal-stage {
+    position: relative;
+    height: 144px;
+    background: var(--bg-0);
+    border: 2px solid var(--bg-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .normal-stage img {
+    width: 112px;
+    height: 112px;
+    object-fit: contain;
+  }
+  .layer-pill {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 0.54rem;
+    padding: 2px 6px;
+    background: var(--bg-2);
+    border: 1px solid var(--steel-2);
+    color: var(--gold);
+  }
+  .normal-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .normal-meta strong {
+    font-size: 0.72rem;
+    color: var(--snow);
+  }
+  .normal-meta span {
+    font-size: 0.82rem;
+    color: var(--steel-3);
+  }
+</style>

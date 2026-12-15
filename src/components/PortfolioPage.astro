@@ -1,0 +1,22 @@
+---
+import type { SiteData } from '../i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TitleScreen from './TitleScreen.astro';
+import QuestLog from './QuestLog.astro';
+import CharacterSheet from './CharacterSheet.astro';
+import PixelArmory from './PixelArmory.astro';
+import ContactSection from './ContactSection.astro';
+
+interface Props {
+  data: SiteData;
+  canonicalPath: string;
+}
+const { data, canonicalPath } = Astro.props;
+---
+<BaseLayout data={data} canonicalPath={canonicalPath}>
+  <TitleScreen data={data} />
+  <QuestLog data={data} />
+  <CharacterSheet data={data} />
+  <PixelArmory data={data} />
+  <ContactSection data={data} />
+</BaseLayout>

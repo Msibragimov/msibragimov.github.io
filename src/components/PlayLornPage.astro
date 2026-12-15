@@ -1,0 +1,227 @@
+---
+import type { SiteData } from '../i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  data: SiteData;
+  canonicalPath: string;
+}
+const { data, canonicalPath } = Astro.props;
+const p = data.playPage;
+const homeHref = data.lang === 'en' ? '/' : `/${data.lang}/`;
+const pageData: SiteData = { ...data, title: p.pageTitle };
+---
+<BaseLayout data={pageData} canonicalPath={canonicalPath}>
+  <section class="arcade-wrap">
+    <div class="container">
+      <div class="arcade-top">
+        <div>
+          <h1 class="arcade-title pixel-font">🎮 {p.heading}</h1>
+          <p class="arcade-sub">{p.subtitle}</p>
+        </div>
+        <div class="arcade-links">
+          <a href={homeHref} class="pixel-btn">{p.backBtn}</a>
+          <a href="https://github.com/Msibragimov/lorn" target="_blank" rel="noopener noreferrer" class="pixel-btn">{p.repoBtn}</a>
+        </div>
+      </div>
+
+      <div class="arcade-frame pixel-box pixel-box--gold" id="game-shell">
+        <div class="arcade-overlay" id="launch-overlay">
+          <img src="/media/lorn-shot.png" alt="Lorn screenshot" class="overlay-bg pixelated" />
+          <div class="overlay-scrim">
+            <button type="button" class="pixel-btn pixel-btn--primary launch-btn" id="launch-btn">
+              {p.launchBtn}
+            </button>
+            <p class="loading-note">{p.loadingNote}</p>
+          </div>
+        </div>
+        <div class="iframe-host" id="iframe-host"></div>
+      </div>
+
+      <div class="arcade-bar">
+        <button type="button" class="pixel-btn" id="btn-fullscreen" disabled>{p.fullscreenBtn}</button>
+        <button type="button" class="pixel-btn" id="btn-reload" disabled>{p.reloadBtn}</button>
+      </div>
+
+      <div class="arcade-info">
+        <div class="pixel-box info-card">
+          <h2 class="pixel-font">{p.controlsTitle}</h2>
+          <ul>
+            {p.controls.map((c) => (
+              <li><kbd class="pixel-font">{c.keys}</kbd> <span>{c.action}</span></li>
+            ))}
+          </ul>
+        </div>
+        <div class="pixel-box info-card">
+          <h2 class="pixel-font">{p.designTitle}</h2>
+          <p>{p.designText}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { playBlip } from '../scripts/sfx';
+
+  const shell = document.getElementById('game-shell');
+  const overlay = document.getElementById('launch-overlay');
+  const host = document.getElementById('iframe-host');
+  const launchBtn = document.getElementById('launch-btn');
+  const fsBtn = document.getElementById('btn-fullscreen') as HTMLButtonElement | null;
+  const reloadBtn = document.getElementById('btn-reload') as HTMLButtonElement | null;
+
+  const mountGame = () => {
+    if (!host) return;
+    host.innerHTML = '';
+    const ifr = document.createElement('iframe');
+    ifr.src = '/play/lorn-game/index.html';
+    ifr.title = 'Lorn Godot 4 Web Demo';
+    ifr.allow = 'autoplay; fullscreen; gamepad';
+    ifr.className = 'game-iframe';
+    host.appendChild(ifr);
+    overlay?.remove();
+    if (fsBtn) fsBtn.disabled = false;
+    if (reloadBtn) reloadBtn.disabled = false;
+    ifr.addEventListener('load', () => {
+      try { ifr.contentWindow?.focus(); } catch {}
+    });
+  };
+
+  launchBtn?.addEventListener('click', () => {
+    playBlip('confirm');
+    mountGame();
+  });
+
+  reloadBtn?.addEventListener('click', () => {
+    playBlip('toggle');
+    mountGame();
+  });
+
+  fsBtn?.addEventListener('click', () => {
+    playBlip('toggle');
+    shell?.requestFullscreen?.().catch(() => {});
+  });
+</script>
+
+<style>
+  .arcade-wrap {
+    padding: 32px 0 64px;
+  }
+  .arcade-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .arcade-title {
+    margin: 0 0 6px;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--gold);
+  }
+  .arcade-sub {
+    margin: 0;
+    color: var(--steel-3);
+  }
+  .arcade-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .arcade-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--bg-0);
+    overflow: hidden;
+  }
+  .arcade-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .overlay-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.45);
+  }
+  .overlay-scrim {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+    text-align: center;
+  }
+  .launch-btn {
+    font-size: 0.9rem;
+    padding: 16px 24px;
+  }
+  .loading-note {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--steel-3);
+  }
+  .iframe-host,
+  :global(.game-iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+  .arcade-bar {
+    display: flex;
+    gap: 10px;
+    margin: 14px 0 24px;
+  }
+  .arcade-bar button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .arcade-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .info-card {
+    padding: 18px;
+  }
+  .info-card h2 {
+    margin: 0 0 12px;
+    font-size: 0.8rem;
+    color: var(--gold);
+  }
+  .info-card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .info-card li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 0.9rem;
+  }
+  .info-card kbd {
+    background: var(--bg-2);
+    border: 1px solid var(--steel-2);
+    padding: 3px 8px;
+    font-size: 0.65rem;
+    color: var(--gold);
+  }
+  .info-card p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--snow);
+  }
+</style>

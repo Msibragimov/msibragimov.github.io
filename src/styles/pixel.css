@@ -1,0 +1,200 @@
+/* Pixel-art Dark-Fantasy RPG UI — Palette sampled from Knight Prime */
+:root {
+  --bg-0: #0b0a12;
+  --bg-1: #161521;
+  --bg-2: #1e1e2e;
+  --bg-3: #242536;
+  --steel-1: #394556;
+  --steel-2: #4d6172;
+  --steel-3: #9ebddc;
+  --snow: #e6eef8;
+  --crimson-0: #211021;
+  --crimson: #793457;
+  --crimson-hi: #b0466f;
+  --gold: #d9a441;
+  --emerald: #4aa96c;
+  --font-pixel: 'Press Start 2P', 'DotGothic16', monospace;
+  --font-jp: 'DotGothic16', 'Press Start 2P', monospace;
+  --font-body: 'Inter', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg-0);
+  color: var(--snow);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 80% 10%, rgba(121, 52, 87, 0.14), transparent 45%), var(--bg-0);
+  overflow-x: hidden;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.pixel-font {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.03em;
+}
+
+html[lang="ja"] .pixel-font {
+  font-family: var(--font-jp);
+}
+
+/* Stepped RPG 9-slice style border */
+.pixel-box {
+  background: var(--bg-1);
+  border: 3px solid var(--steel-2);
+  box-shadow:
+    inset 0 0 0 2px var(--bg-0),
+    0 6px 0 0 rgba(0, 0, 0, 0.55);
+  position: relative;
+}
+
+.pixel-box--accent {
+  border-color: var(--crimson);
+  box-shadow:
+    inset 0 0 0 2px var(--crimson-0),
+    0 6px 0 0 rgba(0, 0, 0, 0.6);
+}
+
+.pixel-box--gold {
+  border-color: var(--gold);
+  box-shadow:
+    inset 0 0 0 2px var(--bg-0),
+    0 6px 0 0 rgba(0, 0, 0, 0.6);
+}
+
+.pixel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  text-decoration: none;
+  color: var(--snow);
+  background: var(--bg-3);
+  border: 2px solid var(--steel-3);
+  box-shadow: inset -2px -2px 0 var(--bg-0), inset 2px 2px 0 var(--steel-1), 0 4px 0 var(--bg-0);
+  cursor: pointer;
+  transition: transform 0.08s steps(2), background 0.1s, border-color 0.1s;
+}
+
+html[lang="ja"] .pixel-btn {
+  font-family: var(--font-jp);
+  font-size: 0.88rem;
+}
+
+.pixel-btn:hover,
+.pixel-btn:focus-visible {
+  background: var(--steel-1);
+  border-color: var(--gold);
+  color: var(--gold);
+  outline: none;
+}
+
+.pixel-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset -1px -1px 0 var(--bg-0), 0 2px 0 var(--bg-0);
+}
+
+.pixel-btn--primary {
+  background: var(--crimson);
+  border-color: var(--gold);
+  color: var(--snow);
+  box-shadow: inset -2px -2px 0 var(--crimson-0), inset 2px 2px 0 var(--crimson-hi), 0 4px 0 var(--bg-0);
+}
+
+.pixel-btn--primary:hover,
+.pixel-btn--primary:focus-visible {
+  background: var(--crimson-hi);
+  color: #fff;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.section {
+  padding: 72px 0 32px;
+}
+
+.section-header {
+  margin-bottom: 28px;
+  border-bottom: 2px solid var(--steel-1);
+  padding-bottom: 14px;
+}
+
+.section-title {
+  margin: 0 0 8px;
+  font-size: clamp(1.05rem, 2.5vw, 1.45rem);
+  color: var(--gold);
+  text-shadow: 2px 2px 0 var(--crimson-0);
+}
+
+.section-sub {
+  margin: 0;
+  color: var(--steel-3);
+  font-size: 0.98rem;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pixel-tag {
+  font-family: var(--font-jp);
+  font-size: 0.78rem;
+  padding: 2px 8px;
+  background: var(--bg-3);
+  border: 1px solid var(--steel-2);
+  color: var(--steel-3);
+}
+
+/* Optional CRT scanlines overlay (OFF by default) */
+body.crt-on::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0.22) 4px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .knight-sprite {
+    animation: none !important;
+  }
+}
+
+/* Focus visibility */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}

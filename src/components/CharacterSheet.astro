@@ -1,0 +1,236 @@
+---
+import type { SiteData } from '../i18n';
+interface Props { data: SiteData; }
+const { data } = Astro.props;
+const c = data.characterSection;
+---
+<section class="section" id="character">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title pixel-font">🛡️ {c.heading}</h2>
+      <p class="section-sub">{c.subtitle}</p>
+    </div>
+
+    <div class="char-grid">
+      <div class="pixel-box char-card">
+        <div class="char-id">
+          <img src="/sprites/knight-prime-v2.png" alt="Knight Prime" width="76" height="76" class="pixelated" />
+          <dl class="char-meta">
+            <div><dt class="pixel-font">{c.classLabel}</dt><dd>{c.classValue}</dd></div>
+            <div><dt class="pixel-font">{c.subclassLabel}</dt><dd>{c.subclassValue}</dd></div>
+            <div><dt class="pixel-font">{c.eduLabel}</dt><dd>{c.eduValue}</dd></div>
+            <div><dt class="pixel-font">{c.locLabel}</dt><dd>{c.locValue}</dd></div>
+          </dl>
+        </div>
+
+        <div class="passive-box">
+          <div class="passive-title pixel-font">★ {c.passiveTitle}</div>
+          <p>{c.passiveText}</p>
+        </div>
+
+        <h3 class="sub-h pixel-font">{c.langTitle}</h3>
+        <div class="lang-grid">
+          {c.languages.map((l) => (
+            <div class="lang-pill">
+              <div class="lang-top">
+                <strong>{l.name}</strong>
+                <span>{l.level}</span>
+              </div>
+              <div class="lang-note">{l.note}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="pixel-box char-card">
+        <h3 class="sub-h pixel-font">{c.statsTitle}</h3>
+        <div class="stats-list">
+          {c.stats.map((s) => (
+            <div class="stat-row">
+              <div class="stat-head">
+                <strong>{s.name}</strong>
+                <span class="pixel-font stat-val">{s.level}/100</span>
+              </div>
+              <div class="stat-bar" role="progressbar" aria-valuenow={s.level} aria-valuemin={0} aria-valuemax={100}>
+                <div class="stat-fill" style={`width: ${s.level}%`}></div>
+              </div>
+              <div class="stat-detail">{s.detail}</div>
+            </div>
+          ))}
+        </div>
+
+        <h3 class="sub-h pixel-font" style="margin-top: 24px;">{c.guildTitle}</h3>
+        <div class="guild-list">
+          {c.guilds.map((g) => (
+            <div class="guild-item">
+              <div class="guild-top">
+                <strong>{g.org}</strong>
+                <span class="guild-period">{g.period}</span>
+              </div>
+              <div class="guild-role">{g.role}</div>
+              <p class="guild-sum">{g.summary}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 22px;
+  }
+  .char-card {
+    padding: 20px;
+  }
+  .char-id {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+  .char-id img {
+    background: var(--bg-0);
+    border: 2px solid var(--steel-2);
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .char-meta {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.88rem;
+  }
+  .char-meta div {
+    display: flex;
+    flex-direction: column;
+  }
+  .char-meta dt {
+    font-size: 0.56rem;
+    color: var(--gold);
+  }
+  .char-meta dd {
+    margin: 0;
+    color: var(--snow);
+  }
+  .passive-box {
+    background: rgba(121, 52, 87, 0.22);
+    border: 2px solid var(--crimson);
+    padding: 12px 14px;
+    margin-bottom: 20px;
+  }
+  .passive-title {
+    font-size: 0.65rem;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .passive-box p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--snow);
+  }
+  .sub-h {
+    margin: 0 0 12px;
+    font-size: 0.76rem;
+    color: var(--steel-3);
+  }
+  .lang-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .lang-pill {
+    background: var(--bg-2);
+    border: 1px solid var(--steel-1);
+    padding: 8px 10px;
+  }
+  .lang-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.86rem;
+  }
+  .lang-top span {
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .lang-note {
+    font-size: 0.78rem;
+    color: var(--steel-3);
+    margin-top: 2px;
+  }
+  .stats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stat-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+  }
+  .stat-val {
+    font-size: 0.66rem;
+    color: var(--gold);
+  }
+  .stat-bar {
+    height: 12px;
+    background: var(--bg-0);
+    border: 2px solid var(--steel-1);
+  }
+  .stat-fill {
+    height: 100%;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--crimson) 0px,
+      var(--crimson) 10px,
+      var(--crimson-hi) 10px,
+      var(--crimson-hi) 12px
+    );
+  }
+  .stat-detail {
+    font-size: 0.8rem;
+    color: var(--steel-3);
+    margin-top: 3px;
+  }
+  .guild-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .guild-item {
+    border-left: 3px solid var(--steel-2);
+    padding-left: 12px;
+  }
+  .guild-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.9rem;
+  }
+  .guild-period {
+    color: var(--gold);
+    font-size: 0.8rem;
+  }
+  .guild-role {
+    font-size: 0.84rem;
+    color: var(--steel-3);
+    font-weight: 600;
+  }
+  .guild-sum {
+    margin: 3px 0 0;
+    font-size: 0.84rem;
+    color: var(--snow);
+  }
+  @media (max-width: 520px) {
+    .lang-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

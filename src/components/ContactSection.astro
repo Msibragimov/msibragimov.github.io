@@ -1,0 +1,104 @@
+---
+import type { SiteData } from '../i18n';
+interface Props { data: SiteData; }
+const { data } = Astro.props;
+const c = data.contactSection;
+---
+<section class="section" id="contact">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title pixel-font">📜 {c.heading}</h2>
+      <p class="section-sub">{c.subtitle}</p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="pixel-box pixel-box--gold contact-card">
+        <span class="c-label pixel-font">{c.emailLabel}</span>
+        <a href="mailto:msibragimov1@gmail.com" class="c-val">msibragimov1@gmail.com</a>
+        <button
+          type="button"
+          class="pixel-btn"
+          id="copy-email"
+          data-copy={c.copyBtn}
+          data-copied={c.copiedBtn}
+        >
+          {c.copyBtn}
+        </button>
+      </div>
+
+      <div class="pixel-box contact-card">
+        <span class="c-label pixel-font">{c.telegramLabel}</span>
+        <a href="https://t.me/tsukimichi_msi" target="_blank" rel="noopener noreferrer" class="c-val">@tsukimichi_msi</a>
+        <a href="https://t.me/tsukimichi_msi" target="_blank" rel="noopener noreferrer" class="pixel-btn pixel-btn--primary">TELEGRAM ↗</a>
+      </div>
+
+      <div class="pixel-box contact-card">
+        <span class="c-label pixel-font">{c.githubLabel}</span>
+        <a href="https://github.com/Msibragimov" target="_blank" rel="noopener noreferrer" class="c-val">github.com/Msibragimov</a>
+        <a href="https://github.com/Msibragimov" target="_blank" rel="noopener noreferrer" class="pixel-btn">GITHUB ↗</a>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <img src="/sprites/onigiri-32.png" alt="Onigiri" width="24" height="24" class="pixelated" />
+      <span>{c.footerNote}</span>
+    </footer>
+  </div>
+</section>
+
+<script>
+  import { playBlip } from '../scripts/sfx';
+
+  const copyBtn = document.getElementById('copy-email');
+  copyBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('msibragimov1@gmail.com');
+      copyBtn.textContent = copyBtn.dataset.copied || 'COPIED!';
+      playBlip('confirm');
+      setTimeout(() => {
+        copyBtn.textContent = copyBtn.dataset.copy || 'COPY';
+      }, 2000);
+    } catch {
+      // Clipboard fallback ignored
+    }
+  });
+</script>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .contact-card {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .c-label {
+    font-size: 0.68rem;
+    color: var(--gold);
+  }
+  .c-val {
+    color: var(--snow);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    word-break: break-all;
+  }
+  .c-val:hover {
+    color: var(--gold);
+  }
+  .site-footer {
+    margin-top: 54px;
+    padding: 20px 0 36px;
+    border-top: 2px solid var(--steel-1);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--steel-3);
+    font-size: 0.85rem;
+  }
+</style>
