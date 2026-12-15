@@ -193,12 +193,18 @@ const { hero } = data;
     gap: 32px;
     align-items: center;
   }
+  .hero-left,
+  .hero-right {
+    min-width: 0;
+  }
   .press-banner {
     display: inline-block;
     font-size: 0.72rem;
     color: var(--gold);
     margin-bottom: 14px;
     letter-spacing: 0.08em;
+    max-width: 100%;
+    word-break: break-word;
   }
   .logo-lockup {
     display: flex;
@@ -334,13 +340,17 @@ const { hero } = data;
     height: 256px;
     background-image: url('/sprites/knight-idle.png');
     background-size: 400% 100%;
+    background-position: 0% 0%;
     background-repeat: no-repeat;
-    animation: knight-idle 1.4s steps(4) infinite;
+    animation: knight-idle 1.4s step-end infinite;
     z-index: 2;
   }
   @keyframes knight-idle {
-    from { background-position: 0% 0; }
-    to { background-position: 100% 0; }
+    0%   { background-position: 0% 0%; }
+    25%  { background-position: 33.333333% 0%; }
+    50%  { background-position: 66.666667% 0%; }
+    75%  { background-position: 100% 0%; }
+    100% { background-position: 0% 0%; }
   }
   .snow-ledge {
     position: absolute;
@@ -365,6 +375,32 @@ const { hero } = data;
     .knight-sprite {
       width: 192px;
       height: 192px;
+    }
+  }
+  @media (max-width: 560px) {
+    .title-hero {
+      padding: 24px 0 38px;
+    }
+    .press-banner {
+      font-size: 0.58rem;
+      line-height: 1.5;
+    }
+    .hero-class {
+      font-size: 0.88rem;
+    }
+    .title-menu,
+    .dialog-box {
+      padding: 12px;
+      max-width: 100%;
+    }
+    .menu-item {
+      font-size: 0.86rem;
+      padding: 7px 8px;
+      gap: 8px;
+    }
+    .menu-label {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
   }
 </style>
