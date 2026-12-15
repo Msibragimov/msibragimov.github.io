@@ -188,8 +188,9 @@ const { hero } = data;
   .hero-grid {
     position: relative;
     z-index: 2;
+    width: 100%;
     display: grid;
-    grid-template-columns: 1.25fr 0.75fr;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
     gap: 32px;
     align-items: center;
   }
@@ -364,12 +365,14 @@ const { hero } = data;
   }
   @media (max-width: 860px) {
     .hero-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .hero-right {
       order: -1;
     }
     .knight-stage {
+      width: 100%;
+      max-width: 260px;
       height: 200px;
     }
     .knight-sprite {
